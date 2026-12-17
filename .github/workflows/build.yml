@@ -37,7 +37,11 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force dist\MediTrack | Out-Null
           Copy-Item build\release\MediTrack.exe dist\MediTrack\
-          windeployqt --release --no-translations --compiler-runtime dist\MediTrack\MediTrack.exe
+          windeployqt --release --no-translations dist\MediTrack\MediTrack.exe
+          # Bundle the Visual C++ runtime so the app runs without installing anything.
+          $crt = Get-ChildItem "$env:VCToolsRedistDir\x64" -Directory -Filter "Microsoft.VC*.CRT" | Select-Object -First 1
+          Copy-Item "$($crt.FullName)\*.dll" dist\MediTrack\
+          Get-ChildItem dist\MediTrack\*.dll | Select-Object -ExpandProperty Name
           Compress-Archive -Path dist\MediTrack -DestinationPath dist\MediTrack-Windows.zip
 
       - uses: actions/upload-artifact@v4
