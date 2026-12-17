@@ -194,7 +194,7 @@ InventoryPage::InventoryPage(AppState& s) : Page(s) {
         proxy->apply();
         refresh();
     });
-    connect(statusGroup, QOverload<int>::of(&QButtonGroup::buttonClicked), this, [this](int id) {
+    connect(statusGroup, &QButtonGroup::idClicked, this, [this](int id) {
         proxy->status = id;
         proxy->apply();
         refresh();

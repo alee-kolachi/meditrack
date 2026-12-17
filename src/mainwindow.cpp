@@ -112,7 +112,7 @@ MainWindow::MainWindow() {
     root->addWidget(stack, 1);
     setCentralWidget(central);
 
-    connect(nav, QOverload<int>::of(&QButtonGroup::buttonClicked), this, [this](int id) { goTo(id); });
+    connect(nav, &QButtonGroup::idClicked, this, [this](int id) { goTo(id); });
     connect(dateEdit, &QDateEdit::dateChanged, this, [this](const QDate& d) {
         st.today = toDate(d);
         refreshAll();

@@ -7,3 +7,6 @@ Makefile*
 .DS_Store
 meditrack_data.txt
 meditrack_log.txt
+out/
+.vs/
+CMakeUserPresets.json

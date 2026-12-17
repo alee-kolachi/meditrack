@@ -54,3 +54,40 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: dist/MediTrack-Windows.zip
+
+  # Builds the same way Visual Studio does: CMake preset, MSVC, Ninja.
+  visual-studio-cmake:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - qt: '6.8.3'
+            arch: 'win64_msvc2022_64'
+          - qt: '5.15.2'
+            arch: 'win64_msvc2019_64'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt ${{ matrix.qt }}
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ matrix.qt }}
+          arch: ${{ matrix.arch }}
+
+      - name: Set up MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Configure (CMake preset)
+        shell: pwsh
+        run: cmake --preset windows-qt "-DCMAKE_PREFIX_PATH=$env:QT_ROOT_DIR"
+
+      - name: Build
+        run: cmake --build out/build/windows-qt
+
+      - name: Check Qt DLLs were copied next to the exe
+        shell: pwsh
+        run: |
+          Get-ChildItem out\build\windows-qt\MediTrack.exe
+          Get-ChildItem out\build\windows-qt\Qt*Widgets*.dll
+          Get-ChildItem out\build\windows-qt\platforms\qwindows*.dll
