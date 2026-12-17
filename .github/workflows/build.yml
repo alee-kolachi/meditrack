@@ -1,0 +1,52 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '5.15.2'
+          arch: 'win64_msvc2019_64'
+
+      - name: Set up MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Build
+        shell: cmd
+        run: |
+          mkdir build
+          cd build
+          qmake ..\MediTrack.pro CONFIG+=release
+          nmake
+
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist\MediTrack | Out-Null
+          Copy-Item build\release\MediTrack.exe dist\MediTrack\
+          windeployqt --release --no-translations --compiler-runtime dist\MediTrack\MediTrack.exe
+          Compress-Archive -Path dist\MediTrack -DestinationPath dist\MediTrack-Windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MediTrack-Windows
+          path: dist/MediTrack-Windows.zip
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/MediTrack-Windows.zip

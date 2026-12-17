@@ -1,0 +1,9 @@
+build/
+dist/
+*.o
+Makefile*
+.qmake.stash
+*.pro.user
+.DS_Store
+meditrack_data.txt
+meditrack_log.txt
